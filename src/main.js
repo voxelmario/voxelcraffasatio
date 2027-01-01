@@ -34,6 +34,8 @@ let selected = 0;
 let currentDimension = 'Oberwelt';
 let lastChunk = '';
 let attackCooldown = 0;
+let gameStarted = false;
+let pointerLockRequested = false;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(dimensionColors[currentDimension]);
@@ -571,8 +573,17 @@ function updateEntities(dt, time) {
 }
 
 $('#play').onclick = () => {
+  gameStarted = true;
   $('#start').style.display = 'none';
-  renderer.domElement.requestPointerLock();
+  if (typeof renderer.domElement.requestPointerLock === 'function') {
+    pointerLockRequested = true;
+    try {
+      const result = renderer.domElement.requestPointerLock();
+      if (result?.catch) result.catch(() => { pointerLockRequested = false; });
+    } catch {
+      pointerLockRequested = false;
+    }
+  }
 };
 $('#newWorld').onclick = () => {
   localStorage.removeItem('voxelcraft-world');
@@ -580,11 +591,26 @@ $('#newWorld').onclick = () => {
 };
 $('#closeCrafting').onclick = () => {
   $('#crafting').classList.add('hidden');
-  renderer.domElement.requestPointerLock();
+  if (typeof renderer.domElement.requestPointerLock === 'function') {
+    pointerLockRequested = true;
+    try {
+      const result = renderer.domElement.requestPointerLock();
+      if (result?.catch) result.catch(() => { pointerLockRequested = false; });
+    } catch {
+      pointerLockRequested = false;
+    }
+  }
 };
 $('#dimensionButton').onclick = changeDimension;
 document.addEventListener('pointerlockchange', () => {
-  if (!document.pointerLockElement && $('#crafting').classList.contains('hidden')) $('#start').style.display = 'grid';
+  if (document.pointerLockElement) {
+    pointerLockRequested = false;
+  } else if (pointerLockRequested) {
+    pointerLockRequested = false;
+  } else if (gameStarted && $('#crafting').classList.contains('hidden')) {
+    gameStarted = false;
+    $('#start').style.display = 'grid';
+  }
 });
 document.addEventListener('mousemove', (event) => {
   if (document.pointerLockElement !== renderer.domElement) return;
@@ -600,16 +626,16 @@ document.addEventListener('keydown', (event) => {
     renderHotbar();
   }
   if (event.code === 'Digit0') { selected = 9; renderHotbar(); }
-  if (event.code === 'KeyE' && document.pointerLockElement === renderer.domElement) {
-    document.exitPointerLock();
+  if (event.code === 'KeyE' && gameStarted) {
+    if (document.exitPointerLock) document.exitPointerLock();
     $('#crafting').classList.remove('hidden');
     renderRecipes();
   }
-  if (event.code === 'KeyG' && document.pointerLockElement === renderer.domElement) changeDimension();
+  if (event.code === 'KeyG' && gameStarted) changeDimension();
 });
 document.addEventListener('keyup', (event) => { keys[event.code] = false; });
 renderer.domElement.addEventListener('mousedown', (event) => {
-  if (document.pointerLockElement === renderer.domElement) useTarget(event.button === 2);
+  if (gameStarted) useTarget(event.button === 2);
 });
 renderer.domElement.addEventListener('contextmenu', (event) => event.preventDefault());
 window.addEventListener('wheel', (event) => {
@@ -637,7 +663,7 @@ function animate(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
   attackCooldown = Math.max(0, attackCooldown - dt);
-  if (document.pointerLockElement === renderer.domElement) updatePlayer(dt);
+  if (gameStarted) updatePlayer(dt);
   time = (time + dt / 240) % 1;
   sun.position.set(Math.cos(time * Math.PI * 2) * 24, Math.max(-2, Math.sin(time * Math.PI * 2)) * 30, 12);
   sun.intensity = time > 0.42 && time < 0.58 ? 0.28 : 2.4;
