@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:,">
+    <title>Voxelcraft</title>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="crosshair">+</div>
+    <div id="hud">
+      <div id="status"><div id="hearts"></div><div id="hunger"></div></div>
+      <div id="hotbar"></div>
+    </div>
+    <div id="targetName"></div>
+    <div id="start">
+      <div class="panel">
+        <h1>Voxelcraft</h1><p>Eine neue Welt</p>
+        <button id="play">In die Welt eintreten</button>
+        <button id="newWorld" class="secondary">Neue Welt erzeugen</button>
+        <div class="help">WASD bewegen · Maus schauen · Leertaste springen<br>Linksklick abbauen · Rechtsklick platzieren · 1–9 auswählen · E Crafting</div>
+      </div>
+    </div>
+    <div id="crafting" class="overlay hidden">
+      <div class="panel crafting-panel"><h2>Crafting</h2><div id="recipes"></div><button id="closeCrafting" class="secondary">Schließen</button></div>
+    </div>
+    <div id="toast"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
