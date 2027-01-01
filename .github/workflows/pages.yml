@@ -18,11 +18,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-        with:
-          ref: main
-          fetch-depth: 1
+      - name: Download source
+        run: |
+          curl -fsSL https://codeload.github.com/voxelmario/voxelcraffasatio/tar.gz/refs/heads/main -o source.tar.gz
+          tar -xzf source.tar.gz --strip-components=1
 
       - name: Setup Node
         uses: actions/setup-node@v5
